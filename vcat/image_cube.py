@@ -967,7 +967,7 @@ class ImageCube(object):
 
         if epoch_lim!="":
             if isinstance(epoch_lim[1], str):
-                mjd_max=Time(epoch_lim[0]).mjd
+                mjd_max=Time(epoch_lim[1]).mjd
             elif isinstance(epoch_lim[1], float):
                 mjd_max=epoch_lim[1]
             elif isinstance(epoch_lim[1], int):
