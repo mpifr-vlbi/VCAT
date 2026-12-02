@@ -516,7 +516,7 @@ def modelfit_ehtim_full_pol(uvf_file,components,niter,npix=1024,
                        max_size=5,max_flux=1,max_dist=5,
                        circ_gauss=False,export_model="",skip_fit=False,fit_pol=True):
     """
-    code to modelfit gaussian components to polarization (no Stokes-I) using ehtim
+    code to modelfit gaussian components to full polarization (including Stokes-I) using ehtim
     Args:
         uvf_file: .uvf file
         components: Starting model as component objects
@@ -529,6 +529,7 @@ def modelfit_ehtim_full_pol(uvf_file,components,niter,npix=1024,
         max_dist: Maximum distance from center in mas
         circ_gauss (bool): If True, will only fit circular gaussians (Radius = maj!)
         plot: decide whether to create model plot
+        fit_pol: decide whether to include Stokes Q and U info in the fit (True) or just Stokes I (False)
 
     Returns:
 
@@ -537,6 +538,16 @@ def modelfit_ehtim_full_pol(uvf_file,components,niter,npix=1024,
 
     #fov in mas!!
     scale=components[0].scale
+    
+    n_comps=len(components)
+
+    if isinstance(circ_gauss, bool):
+        circ_gauss = [circ_gauss] * n_comps
+    elif isinstance(circ_gauss, list):
+        if len(circ_gauss)!= n_comps or not all(isinstance(item, bool) for item in circ_gauss):
+            raise ValueError(f"circ_gauss must be a list of {n_comps} booleans")
+    else:
+        raise TypeError("circ_gauss must be a boolean or a list of booleans")
 
     try:
         npix=int(npix)
@@ -564,9 +575,9 @@ def modelfit_ehtim_full_pol(uvf_file,components,niter,npix=1024,
 
     params = np.array(params).reshape(-1, 8)
 
-    for param in params:
+    for ind, param in enumerate(params):
         # actually add it
-        if circ_gauss:
+        if circ_gauss[ind]:
             mod = mod.add_circ_gauss(
                 F0=param[0],
                 FWHM=param[1]*eh.RADPERUAS,
@@ -601,7 +612,7 @@ def modelfit_ehtim_full_pol(uvf_file,components,niter,npix=1024,
         mod_prior[i]["pol_frac"] = {'prior_type': 'flat', 'min':0, 'max': 1}
         mod_prior[i]["pol_evpa"] = {'prior_type': 'flat', 'min': 0, 'max': np.pi}
 
-        if circ_gauss:
+        if circ_gauss[i]:
             mod_prior[i]["FWHM"] = {'prior_type': 'flat', 'min': 0.01 * 1e3 * eh.RADPERUAS,
                                         'max': max_size * 1e3 * eh.RADPERUAS}
         else:
@@ -640,7 +651,7 @@ def modelfit_ehtim_full_pol(uvf_file,components,niter,npix=1024,
             mod_fit["model"].save_txt(export_model)
 
         for ind, params in enumerate(mod_fit["model"].params):
-            if circ_gauss:
+            if circ_gauss[ind]:
                 components[ind].flux = params["F0"]
                 components[ind].maj = params["FWHM"] / np.pi * 180
                 components[ind].min = params["FWHM"] / np.pi * 180

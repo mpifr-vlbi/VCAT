@@ -8,7 +8,7 @@ CONFIG_FILE = os.getenv("VCAT_CONFIG", "")
 
 #Initialize logging
 print("\rThank you for using VCAT. Have fun with VLBI!", end="\n")
-print("\rIf you are using this package please cite VCAT Team et al. 2025 ....")
+print("\rIf you are using this package please cite Baczko et al. 2025 (doi: 10.5281/zenodo.17404907, https://scixplorer.org/abs/2025zndo..17404907B/abstract) ")
 
 def find_difmap_path(logger):
     difmap_path = shutil.which("difmap")
